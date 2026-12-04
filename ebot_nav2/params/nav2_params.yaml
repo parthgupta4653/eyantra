@@ -1,12 +1,13 @@
+
 amcl:
   ros__parameters:
     use_sim_time: True
-    alpha1: 0.2
-    alpha2: 0.2
-    alpha3: 0.2
-    alpha4: 0.2
-    alpha5: 0.2
-    base_frame_id: "base_link"
+    alpha1: 0.00005   ## alpha's are related to odom model tuning, refer Nav2 Docs
+    alpha2: 0.00005
+    alpha3: 0.00005
+    alpha4: 0.00005
+    alpha5: 0.00005
+    base_frame_id: "base_footprint" #
     beam_skip_distance: 0.5
     beam_skip_error_threshold: 0.9
     beam_skip_threshold: 0.3
@@ -43,10 +44,12 @@ amcl:
     always_reset_initial_pose: False
     first_map_only: False
     initial_pose:
-      x: 1.84
+      x: 1.83
       y: -9.05
-      z: 0.1
+      z: 0.0
       yaw: 3.14
+    xy_goal_tolerance: 0.3
+    yaw_goal_tolerance: 0.1745 
 
 amcl_map_client:
   ros__parameters:
@@ -62,7 +65,7 @@ bt_navigator:
     global_frame: map
     robot_base_frame: "base_footprint"
     odom_topic: /odometry/filtered
-    bt_loop_duration: 10
+    bt_loop_duration: 10 #10    5
     default_server_timeout: 20
     enable_groot_monitoring: True
     groot_zmq_publisher_port: 1666
@@ -111,11 +114,11 @@ bt_navigator_rclcpp_node:
 controller_server:
   ros__parameters:
     use_sim_time: True
-    controller_frequency: 20.0
+    controller_frequency: 20.0 #20
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
-    failure_tolerance: 0.3
+    failure_tolerance: 0.3 #0.3
     odom_topic : "/odometry/filtered"
     progress_checker_plugin: "progress_checker"
     goal_checker_plugins: ["general_goal_checker"] # "precise_goal_checker"
@@ -138,17 +141,17 @@ controller_server:
       debug_trajectory_details: True
       min_vel_x: 0.0
       min_vel_y: 0.0
-      max_vel_x: 0.26
+      max_vel_x: 0.3 #0.26    0.4
       max_vel_y: 0.0
       max_vel_theta: 1.0
       min_speed_xy: 0.0
-      max_speed_xy: 0.26
+      max_speed_xy: 0.3 #0.26   0.4
       min_speed_theta: 0.0
 
-      acc_lim_x: 2.5
+      acc_lim_x: 2.5 #2.5
       acc_lim_y: 0.0
       acc_lim_theta: 3.2
-      decel_lim_x: -2.5
+      decel_lim_x: -2.5 #-2.5
       decel_lim_y: 0.0
       decel_lim_theta: -3.2
 
@@ -169,10 +172,10 @@ controller_server:
       
       BaseObstacle.scale: 0.02
 
-      PathAlign.scale: 32.0
+      PathAlign.scale: 36.0 #32
       PathAlign.forward_point_distance: 0.1
 
-      GoalAlign.scale: 24.0
+      GoalAlign.scale: 28.0 #24
       GoalAlign.forward_point_distance: 0.1
 
       PathDist.scale: 32.0
@@ -189,7 +192,7 @@ controller_server_rclcpp_node:
 local_costmap:
   local_costmap:
     ros__parameters:
-      update_frequency: 5.0
+      update_frequency: 5.0 #5
       publish_frequency: 2.0
       global_frame: odom
       robot_base_frame: "base_footprint"
@@ -237,7 +240,7 @@ local_costmap:
 global_costmap:
   global_costmap:
     ros__parameters:
-      update_frequency: 1.0
+      update_frequency: 1.0 #1.0
       publish_frequency: 1.0
       global_frame: map
       robot_base_frame: "base_footprint"
@@ -278,7 +281,7 @@ global_costmap:
 map_server:
   ros__parameters:
     use_sim_time: True
-    yaml_filename: "map_name.yaml"
+    yaml_filename: "map_new.yaml"
 
 map_saver:
   ros__parameters:
@@ -290,7 +293,7 @@ map_saver:
 
 planner_server:
   ros__parameters:
-    expected_planner_frequency: 20.0
+    expected_planner_frequency: 20.0 #20.0
     use_sim_time: True
     planner_plugins: ["GridBased"]
     GridBased:
@@ -336,17 +339,17 @@ waypoint_follower:
     wait_at_waypoint:
       plugin: "nav2_waypoint_follower::WaitAtWaypoint"
       enabled: True
-      waypoint_pause_duration: 200
+      waypoint_pause_duration: 200 #200
 
 velocity_smoother:
   ros__parameters:
     smoothing_frequency: 20.0
-    scale_velocities: False
+    scale_velocities: False #False
     feedback: "OPEN_LOOP"
-    max_velocity: [1.6, 0.0, 2.0]
-    min_velocity: [-1.6, 0.0, -2.0]
-    max_accel: [1.5, 0.0, 6.2]
-    max_decel: [-1.5, 0.0, -6.2]
+    max_velocity: [1.9, 0.0, 3.0]  #1.6  0.0  2.0     2.0 0.0 3.2
+    min_velocity: [-1.6, 0.0, -2.0] # -1.6 0.0 -2.5
+    max_accel: [2.0, 0.0, 6.5] #1.5 0.0 6.2     2.0 0.0 7.5    2.3 0.0 -7.5
+    max_decel: [-2.0, 0.0, -6.5]
     odom_topic: "/odometry/filtered"
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
